@@ -68,6 +68,9 @@ const elements = {
   tasbeehProgressBar: document.getElementById('tasbeeh-progress-bar'),
   tasbeehBeadsOrbit: document.getElementById('tasbeeh-beads-orbit'),
   tasbeehParticlesLayer: document.getElementById('tasbeeh-particles-layer'),
+  tasbeehSacredRing: document.getElementById('tasbeeh-sacred-ring'),
+  tasbeehLiquidFill: document.getElementById('tasbeeh-liquid-fill'),
+  tasbeehCycleBadge: document.getElementById('tasbeeh-cycle-badge'),
   tasbeehBtn: document.getElementById('tasbeeh-btn'),
   dedicateDeedBtn: document.getElementById('dedicate-deed-btn'),
   tasbeehResetTrigger: document.getElementById('tasbeeh-reset-trigger'),
@@ -253,7 +256,44 @@ function updateTasbeehDisplay() {
     }
   }
 
+  // تحديث ارتفاع السائل النوراني داخل الكرة
+  if (elements.tasbeehLiquidFill) {
+    if (state.targetCount > 0) {
+      const inCycle = count === 0 ? 0 : ((count - 1) % state.targetCount) + 1;
+      const fillPct = Math.round((inCycle / state.targetCount) * 100);
+      elements.tasbeehLiquidFill.style.height = `${fillPct}%`;
+    } else {
+      const cycle33 = count === 0 ? 0 : ((count - 1) % 33) + 1;
+      elements.tasbeehLiquidFill.style.height = `${Math.round((cycle33 / 33) * 100)}%`;
+    }
+  }
+
+  // تدوير الحلقة الهندسية الإسلامية مع كل تسبيحة
+  if (elements.tasbeehSacredRing) {
+    const angle = (count * (360 / 33)).toFixed(2);
+    elements.tasbeehSacredRing.style.transform = `rotate(${angle}deg)`;
+  }
+
+  // شارة الدورات المكتملة
+  if (elements.tasbeehCycleBadge) {
+    if (state.targetCount > 0 && count >= state.targetCount) {
+      const cycles = Math.floor(count / state.targetCount);
+      elements.tasbeehCycleBadge.hidden = false;
+      elements.tasbeehCycleBadge.textContent = `الدورة: ${cycles}`;
+    } else {
+      elements.tasbeehCycleBadge.hidden = true;
+    }
+  }
+
   updateTasbeehOrbitBeads(count);
+}
+
+function spawnTasbeehShockwave() {
+  if (!elements.tasbeehBtn) return;
+  const wave = document.createElement('span');
+  wave.className = 'tasbeeh-shockwave';
+  elements.tasbeehBtn.appendChild(wave);
+  wave.addEventListener('animationend', () => wave.remove());
 }
 
 function handleTasbeehPress(e) {
@@ -274,6 +314,7 @@ function handleTasbeehPress(e) {
   }
 
   spawnTasbeehMotes(e);
+  spawnTasbeehShockwave();
 
   if (state.targetCount > 0 && count % state.targetCount === 0) {
     sfx.playCompletion();

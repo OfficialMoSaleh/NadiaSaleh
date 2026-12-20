@@ -185,8 +185,15 @@
           <p class="active-phrase-virtue" id="active-phrase-virtue">تُغرس له بها نخلة في الجنة</p>
         </div>
 
-        <!-- Interactive Circle Button with SVG Progress Ring & 33-Bead Orbit -->
+        <!-- Interactive Circle Button with Sacred Geometry, 33-Bead Orbit & Liquid Light -->
         <div class="tasbeeh-circle-wrap" id="tasbeeh-btn" role="button" tabindex="0" aria-label="اضغط للتسبيح">
+          <div class="tasbeeh-sacred-ring" id="tasbeeh-sacred-ring" aria-hidden="true">
+            <svg viewBox="0 0 200 200">
+              <rect x="36" y="36" width="128" height="128" rx="8" />
+              <rect x="36" y="36" width="128" height="128" rx="8" transform="rotate(45 100 100)" />
+              <circle cx="100" cy="100" r="84" stroke-dasharray="4 6" />
+            </svg>
+          </div>
           <div class="tasbeeh-beads-orbit" id="tasbeeh-beads-orbit" aria-hidden="true"></div>
           <svg class="tasbeeh-progress-svg" viewBox="0 0 120 120">
             <defs>
@@ -201,7 +208,13 @@
           </svg>
 
           <div class="tasbeeh-press-btn" id="tasbeeh-press-inner">
+            <div class="tasbeeh-liquid-wrap" aria-hidden="true">
+              <div class="tasbeeh-liquid-fill" id="tasbeeh-liquid-fill">
+                <div class="tasbeeh-liquid-wave"></div>
+              </div>
+            </div>
             <div class="tasbeeh-particles-layer" id="tasbeeh-particles-layer" aria-hidden="true"></div>
+            <span class="tasbeeh-cycle-badge" id="tasbeeh-cycle-badge" hidden>الدورة ١</span>
             <span class="tasbeeh-main-count" id="tasbeeh-count">0</span>
             <span class="tasbeeh-target-hint" id="tasbeeh-target-hint">الهدف: 33</span>
             <span class="tasbeeh-tap-caption">المس هنا للتسبيح</span>
