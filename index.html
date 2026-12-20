@@ -185,8 +185,9 @@
           <p class="active-phrase-virtue" id="active-phrase-virtue">تُغرس له بها نخلة في الجنة</p>
         </div>
 
-        <!-- Interactive Circle Button with SVG Progress Ring -->
+        <!-- Interactive Circle Button with SVG Progress Ring & 33-Bead Orbit -->
         <div class="tasbeeh-circle-wrap" id="tasbeeh-btn" role="button" tabindex="0" aria-label="اضغط للتسبيح">
+          <div class="tasbeeh-beads-orbit" id="tasbeeh-beads-orbit" aria-hidden="true"></div>
           <svg class="tasbeeh-progress-svg" viewBox="0 0 120 120">
             <defs>
               <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -199,7 +200,8 @@
                     stroke-dasharray="339.292" stroke-dashoffset="339.292" />
           </svg>
 
-          <div class="tasbeeh-press-btn">
+          <div class="tasbeeh-press-btn" id="tasbeeh-press-inner">
+            <div class="tasbeeh-particles-layer" id="tasbeeh-particles-layer" aria-hidden="true"></div>
             <span class="tasbeeh-main-count" id="tasbeeh-count">0</span>
             <span class="tasbeeh-target-hint" id="tasbeeh-target-hint">الهدف: 33</span>
             <span class="tasbeeh-tap-caption">المس هنا للتسبيح</span>

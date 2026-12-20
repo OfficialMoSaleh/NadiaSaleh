@@ -541,6 +541,89 @@ body {
   line-height: 1;
   font-variant-numeric: tabular-nums;
   margin-bottom: 6px;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  z-index: 2;
+}
+
+.tasbeeh-main-count.pop {
+  transform: scale(1.12);
+  color: var(--gold-light);
+}
+
+/* 33-Bead Orbiting Misbaha Halo */
+.tasbeeh-beads-orbit {
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tasbeeh-bead {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(223, 177, 91, 0.25);
+  transform: translate(-50%, -50%) scale(1);
+  transition: background 0.22s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+}
+
+[data-theme="light"] .tasbeeh-bead {
+  background: rgba(12, 26, 20, 0.1);
+  border-color: rgba(184, 134, 11, 0.25);
+}
+
+.tasbeeh-bead.divider {
+  width: 10px;
+  height: 10px;
+  border-color: var(--gold-primary);
+}
+
+.tasbeeh-bead.lit {
+  background: radial-gradient(circle at 30% 30%, #fff4cc, var(--gold-primary));
+  border-color: var(--gold-light);
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+
+.tasbeeh-bead.current {
+  background: radial-gradient(circle at 30% 30%, #a7f3d0, var(--emerald-primary));
+  border-color: #ffffff;
+  transform: translate(-50%, -50%) scale(1.45);
+  box-shadow: 0 0 12px var(--emerald-glow), 0 0 6px var(--gold-glow);
+}
+
+/* Ascending Light Motes */
+.tasbeeh-particles-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 50%;
+  z-index: 1;
+}
+
+.tasbeeh-mote {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, var(--gold-primary) 60%, transparent 100%);
+  box-shadow: 0 0 10px var(--gold-glow);
+  pointer-events: none;
+  animation: moteRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes moteRise {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift, 0px)), -110px) scale(1.4);
+  }
 }
 
 .tasbeeh-target-hint {
@@ -686,9 +769,53 @@ body {
   border-radius: var(--radius-md);
   padding: 20px;
   box-shadow: var(--shadow-card);
-  transition: all 0.25s ease;
+  transition: transform 0.18s ease, border-color 0.25s ease, background 0.25s ease;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.azkar-card:active:not(.completed) {
+  transform: scale(0.992);
+}
+
+.azkar-card-fill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0%;
+  background: linear-gradient(270deg, rgba(16, 185, 129, 0.12), rgba(223, 177, 91, 0.08));
+  pointer-events: none;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.azkar-card > *:not(.azkar-card-fill):not(.azkar-ripple) {
+  position: relative;
+  z-index: 1;
+}
+
+.azkar-ripple {
+  position: absolute;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: radial-gradient(circle, rgba(223, 177, 91, 0.38) 0%, rgba(16, 185, 129, 0.18) 55%, transparent 75%);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  z-index: 0;
+  animation: azkarRipple 0.6s ease-out forwards;
+}
+
+@keyframes azkarRipple {
+  to {
+    transform: translate(-50%, -50%) scale(16);
+    opacity: 0;
+  }
 }
 
 .azkar-card::before {
@@ -781,34 +908,128 @@ body {
   stroke: var(--gold-primary);
 }
 
-.card-counter-btn {
-  background: var(--surface-2);
-  border: 1px solid var(--surface-border);
-  color: var(--gold-primary);
-  min-width: 95px;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: var(--radius-full);
-  font-weight: 700;
-  font-size: 1.05rem;
+/* Creative Rub el Hizb + Mini-Beads Counter */
+.azkar-creative-counter {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  padding: 0;
   cursor: pointer;
-  transition: all 0.15s ease;
   user-select: none;
 }
 
-.card-counter-btn:active {
-  transform: scale(0.95);
+.mini-beads-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-1);
+  border: 1px solid var(--surface-border-subtle);
 }
 
-.card-counter-btn.completed {
-  background: var(--emerald-primary);
-  color: #ffffff;
+.mini-bead {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(223, 177, 91, 0.2);
+  border: 1px solid rgba(223, 177, 91, 0.45);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mini-bead.done {
+  background: radial-gradient(circle at 30% 30%, #a7f3d0, var(--emerald-primary));
   border-color: var(--emerald-primary);
-  box-shadow: 0 0 15px var(--emerald-glow);
+  box-shadow: 0 0 8px var(--emerald-glow);
+  transform: scale(1.1);
+}
+
+.mini-bead.next {
+  background: radial-gradient(circle at 30% 30%, #fff4cc, var(--gold-primary));
+  border-color: var(--gold-light);
+  box-shadow: 0 0 7px var(--gold-glow);
+  animation: beadPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes beadPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.28); }
+}
+
+.azkar-progress-pill {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gold-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-full);
+  padding: 5px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rub-star-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rub-star-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 2px 6px var(--gold-glow));
+}
+
+.rub-star-square {
+  fill: var(--surface-2);
+  stroke: var(--gold-primary);
+  stroke-width: 1.8;
+  transition: fill 0.3s ease, stroke 0.3s ease;
+}
+
+.rub-star-num {
+  position: relative;
+  z-index: 2;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+[data-theme="light"] .rub-star-num {
+  color: var(--gold-dark);
+}
+
+.azkar-card.completed .rub-star-svg {
+  filter: drop-shadow(0 0 10px var(--emerald-glow));
+}
+
+.azkar-card.completed .rub-star-square {
+  fill: var(--emerald-primary);
+  stroke: #a7f3d0;
+}
+
+.azkar-card.completed .rub-star-num {
+  color: #ffffff;
+}
+
+.azkar-done-badge {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--emerald-primary);
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: var(--radius-full);
+  padding: 5px 12px;
 }
 
 /* ==========================================================

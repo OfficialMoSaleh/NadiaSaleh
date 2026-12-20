@@ -66,6 +66,8 @@ const elements = {
   tasbeehCount: document.getElementById('tasbeeh-count'),
   tasbeehTargetHint: document.getElementById('tasbeeh-target-hint'),
   tasbeehProgressBar: document.getElementById('tasbeeh-progress-bar'),
+  tasbeehBeadsOrbit: document.getElementById('tasbeeh-beads-orbit'),
+  tasbeehParticlesLayer: document.getElementById('tasbeeh-particles-layer'),
   tasbeehBtn: document.getElementById('tasbeeh-btn'),
   dedicateDeedBtn: document.getElementById('dedicate-deed-btn'),
   tasbeehResetTrigger: document.getElementById('tasbeeh-reset-trigger'),
@@ -172,6 +174,61 @@ function selectTasbeehPreset(index) {
   updateTasbeehDisplay();
 }
 
+function renderTasbeehOrbitBeads() {
+  if (!elements.tasbeehBeadsOrbit) return;
+  elements.tasbeehBeadsOrbit.innerHTML = '';
+  const totalBeads = 33;
+  const radiusPct = 50;
+
+  for (let i = 0; i < totalBeads; i++) {
+    const angle = ((i / totalBeads) * 2 * Math.PI) - (Math.PI / 2);
+    const x = 50 + radiusPct * Math.cos(angle);
+    const y = 50 + radiusPct * Math.sin(angle);
+
+    const bead = document.createElement('span');
+    bead.className = 'tasbeeh-bead';
+    if (i > 0 && i % 11 === 0) bead.classList.add('divider');
+    bead.style.left = `${x}%`;
+    bead.style.top = `${y}%`;
+    elements.tasbeehBeadsOrbit.appendChild(bead);
+  }
+}
+
+function updateTasbeehOrbitBeads(count) {
+  if (!elements.tasbeehBeadsOrbit) return;
+  const beads = elements.tasbeehBeadsOrbit.querySelectorAll('.tasbeeh-bead');
+  if (!beads.length) return;
+
+  const cyclePos = count === 0 ? 0 : ((count - 1) % 33) + 1;
+  beads.forEach((bead, idx) => {
+    bead.classList.toggle('lit', idx < cyclePos);
+    bead.classList.toggle('current', count > 0 && idx === cyclePos - 1);
+  });
+}
+
+function spawnTasbeehMotes(e) {
+  if (!elements.tasbeehParticlesLayer || !elements.tasbeehBtn) return;
+  const rect = elements.tasbeehBtn.getBoundingClientRect();
+  let originX = 50;
+  let originY = 55;
+
+  if (e && typeof e.clientX === 'number' && e.clientX > 0) {
+    originX = ((e.clientX - rect.left) / rect.width) * 100;
+    originY = ((e.clientY - rect.top) / rect.height) * 100;
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const mote = document.createElement('span');
+    mote.className = 'tasbeeh-mote';
+    mote.style.left = `${originX + (Math.random() * 14 - 7)}%`;
+    mote.style.top = `${originY + (Math.random() * 10 - 5)}%`;
+    mote.style.setProperty('--drift', `${(Math.random() * 44 - 22).toFixed(0)}px`);
+    mote.style.animationDelay = `${i * 0.04}s`;
+    elements.tasbeehParticlesLayer.appendChild(mote);
+    mote.addEventListener('animationend', () => mote.remove());
+  }
+}
+
 function updateTasbeehDisplay() {
   const preset = TASBEEH_PRESETS[state.currentPresetIndex];
   const count = state.tasbeehCounts[preset.id] || 0;
@@ -195,9 +252,11 @@ function updateTasbeehDisplay() {
       elements.tasbeehProgressBar.style.strokeDashoffset = 0;
     }
   }
+
+  updateTasbeehOrbitBeads(count);
 }
 
-function handleTasbeehPress() {
+function handleTasbeehPress(e) {
   const preset = TASBEEH_PRESETS[state.currentPresetIndex];
   state.tasbeehCounts[preset.id] = (state.tasbeehCounts[preset.id] || 0) + 1;
   const count = state.tasbeehCounts[preset.id];
@@ -206,6 +265,15 @@ function handleTasbeehPress() {
 
   sfx.playClick();
   sfx.vibrate([20]);
+
+  if (elements.tasbeehCount) {
+    elements.tasbeehCount.classList.remove('pop');
+    void elements.tasbeehCount.offsetWidth;
+    elements.tasbeehCount.classList.add('pop');
+    setTimeout(() => elements.tasbeehCount && elements.tasbeehCount.classList.remove('pop'), 150);
+  }
+
+  spawnTasbeehMotes(e);
 
   if (state.targetCount > 0 && count % state.targetCount === 0) {
     sfx.playCompletion();
@@ -227,6 +295,19 @@ function getCategoryData(cat) {
   return MORNING_AZKAR;
 }
 
+function buildAzkarIndicatorMarkup(total, remaining) {
+  const done = total - remaining;
+  if (total <= 10) {
+    let beads = '';
+    for (let i = 0; i < total; i++) {
+      const cls = i < done ? 'done' : (i === done && remaining > 0 ? 'next' : '');
+      beads += `<span class="mini-bead ${cls}"></span>`;
+    }
+    return `<div class="mini-beads-row" aria-hidden="true">${beads}</div>`;
+  }
+  return `<span class="azkar-progress-pill">${done} / ${total}</span>`;
+}
+
 function renderAzkarList() {
   if (!elements.azkarCardsContainer) return;
   elements.azkarCardsContainer.innerHTML = '';
@@ -241,6 +322,8 @@ function renderAzkarList() {
     }
 
     const currentRemaining = state.azkarRemaining[item.id];
+    const done = item.count - currentRemaining;
+    const progressPct = Math.round((done / item.count) * 100);
     const isDone = currentRemaining === 0;
 
     const card = document.createElement('div');
@@ -248,6 +331,7 @@ function renderAzkarList() {
     card.id = `azkar-card-${item.id}`;
 
     card.innerHTML = `
+      <div class="azkar-card-fill" style="width: ${progressPct}%"></div>
       <p class="azkar-text">${item.text}</p>
       <div class="azkar-virtue-tag">
         <span>${item.virtue}</span>
@@ -257,16 +341,25 @@ function renderAzkarList() {
           <button class="card-action-btn copy-btn" title="نسخ الذكر" aria-label="نسخ">${COPY_SVG}<span>نسخ</span></button>
           <button class="card-action-btn share-btn" title="مشاركة عبر واتساب" aria-label="مشاركة">${SHARE_SVG}<span>مشاركة</span></button>
         </div>
-        <button class="card-counter-btn ${isDone ? 'completed' : ''}" id="btn-count-${item.id}">
-          ${isDone ? 'تم بحمد الله' : `المتبقي: ${currentRemaining}`}
+        <button class="azkar-creative-counter ${isDone ? 'completed' : ''}" id="btn-count-${item.id}" aria-label="تسبيح الذكر">
+          <span class="azkar-indicator-slot">
+            ${isDone ? '<span class="azkar-done-badge">تم بحمد الله</span>' : buildAzkarIndicatorMarkup(item.count, currentRemaining)}
+          </span>
+          <span class="rub-star-wrap">
+            <svg class="rub-star-svg" viewBox="0 0 48 48" style="transform: rotate(${done * 45}deg)">
+              <rect class="rub-star-square" x="10" y="10" width="28" height="28" rx="3" />
+              <rect class="rub-star-square" x="10" y="10" width="28" height="28" rx="3" transform="rotate(45 24 24)" />
+            </svg>
+            <span class="rub-star-num">${isDone ? '✓' : currentRemaining}</span>
+          </span>
         </button>
       </div>
     `;
 
-    // زر العداد
-    const countBtn = card.querySelector(`#btn-count-${item.id}`);
-    countBtn.addEventListener('click', () => {
-      handleAzkarCountClick(item, card, countBtn);
+    // الضغط في أي مكان على الكارت للعد (ما عدا أزرار النسخ والمشاركة)
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.card-action-btn')) return;
+      handleAzkarCountClick(item, card, e);
     });
 
     // زر النسخ
@@ -287,24 +380,51 @@ function renderAzkarList() {
   updateAzkarProgress();
 }
 
-function handleAzkarCountClick(item, card, countBtn) {
+function spawnAzkarRipple(card, e) {
+  if (!e || typeof e.clientX !== 'number') return;
+  const rect = card.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'azkar-ripple';
+  ripple.style.left = `${e.clientX - rect.left}px`;
+  ripple.style.top = `${e.clientY - rect.top}px`;
+  card.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+}
+
+function handleAzkarCountClick(item, card, e) {
   if (state.azkarRemaining[item.id] > 0) {
+    spawnAzkarRipple(card, e);
+
     state.azkarRemaining[item.id]--;
     const current = state.azkarRemaining[item.id];
+    const done = item.count - current;
+    const progressPct = Math.round((done / item.count) * 100);
     localStorage.setItem(`dz_azkar_${state.activeCategory}_${item.id}`, current);
 
     sfx.playClick();
     sfx.vibrate([20]);
 
+    const fillEl = card.querySelector('.azkar-card-fill');
+    if (fillEl) fillEl.style.width = `${progressPct}%`;
+
+    const starSvg = card.querySelector('.rub-star-svg');
+    if (starSvg) starSvg.style.transform = `rotate(${done * 45}deg)`;
+
+    const starNum = card.querySelector('.rub-star-num');
+    const indicatorSlot = card.querySelector('.azkar-indicator-slot');
+    const countBtn = card.querySelector(`#btn-count-${item.id}`);
+
     if (current === 0) {
-      countBtn.classList.add('completed');
-      countBtn.textContent = 'تم بحمد الله';
+      if (countBtn) countBtn.classList.add('completed');
       card.classList.add('completed');
+      if (starNum) starNum.textContent = '✓';
+      if (indicatorSlot) indicatorSlot.innerHTML = '<span class="azkar-done-badge">تم بحمد الله</span>';
       sfx.playCompletion();
       sfx.vibrate([40, 60, 40]);
       showToast('أتممت قراءة الذكر، جزاك الله خيراً');
     } else {
-      countBtn.textContent = `المتبقي: ${current}`;
+      if (starNum) starNum.textContent = current;
+      if (indicatorSlot) indicatorSlot.innerHTML = buildAzkarIndicatorMarkup(item.count, current);
     }
 
     updateAzkarProgress();
@@ -743,6 +863,7 @@ function initApp() {
   applyTheme(state.theme);
   displayRandomQuote();
 
+  renderTasbeehOrbitBeads();
   renderTasbeehPresets();
   updateTasbeehDisplay();
 
